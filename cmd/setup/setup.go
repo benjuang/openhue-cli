@@ -69,7 +69,7 @@ func startSetup(io openhue.IOStreams, o *CmdSetupOptions) {
 			break
 		}
 		io.Println("\n[OK] Successfully paired openhue with your Hue Bridge!")
-		path, err := saveConfig(ip, key)
+		path, err := saveConfig(io, ip, key)
 		if err != nil {
 			io.ErrPrintln("[KO] Unable to save config")
 		}
@@ -97,11 +97,12 @@ func getBridgeIPAddress(io openhue.IOStreams, o *CmdSetupOptions) (string, error
 	return b.IpAddress, nil
 }
 
-func saveConfig(bridge string, key string) (string, error) {
+func saveConfig(io openhue.IOStreams, bridge string, key string) (string, error) {
 	c := openhue.Config{
 		Bridge: bridge,
 		Key:    key,
 	}
+	pinBridgeID(io, &c)
 
 	return c.Save()
 }

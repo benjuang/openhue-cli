@@ -1,9 +1,7 @@
 package get
 
 import (
-	"crypto/tls"
 	"encoding/json"
-	"net/http"
 
 	"github.com/r3labs/sse/v2"
 	log "github.com/sirupsen/logrus"
@@ -56,9 +54,9 @@ func onEvent(ctx *openhue.Context) func(msg *sse.Event) {
 // createSseClient creates a fully initialized sse.Client to retrieve bridge events
 func createSseClient(ctx *openhue.Context) *sse.Client {
 	client := sse.NewClient("https://" + ctx.Config.Bridge + "/eventstream/clip/v2")
-	client.Connection.Transport = &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-	}
+	transport, err := ctx.Config.NewBridgeTransport()
+	cobra.CheckErr(err)
+	client.Connection.Transport = transport
 	client.Headers["hue-application-key"] = ctx.Config.Key
 	return client
 }

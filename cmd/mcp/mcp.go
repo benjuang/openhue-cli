@@ -53,7 +53,11 @@ func NewCmdMcp(ctx *openhue.Context) *cobra.Command {
 
 func runMcpServer(ctx *openhue.Context) error {
 	// Create Hue API client
-	h, err := op.NewHome(ctx.Config.Bridge, ctx.Config.Key)
+	httpClient, err := ctx.Config.NewBridgeHTTPClient()
+	if err != nil {
+		return fmt.Errorf("failed to set up the Hue bridge connection: %w", err)
+	}
+	h, err := op.NewHome(ctx.Config.Bridge, ctx.Config.Key, op.WithCustomHTTPClient(httpClient))
 	if err != nil {
 		return fmt.Errorf("failed to connect to Hue bridge: %w", err)
 	}

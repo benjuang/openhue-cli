@@ -1,9 +1,23 @@
 package setup
 
 import (
+	"time"
+
 	"github.com/spf13/cobra"
 	"openhue-cli/openhue"
 )
+
+const bridgeIDTimeout = 5 * time.Second
+
+// pinBridgeID records the ID of the bridge in c, so that later connections only accept that bridge's certificate.
+func pinBridgeID(io openhue.IOStreams, c *openhue.Config) {
+	if err := c.PinBridgeID(bridgeIDTimeout); err != nil {
+		io.ErrPrintln("[!!] Unable to verify the Hue Bridge certificate:", err.Error())
+		io.ErrPrintln("     The bridge ID will be recorded on the first successful connection instead.")
+		return
+	}
+	io.Printf("[OK] Verified the Hue Bridge certificate (bridge ID %s)\n", c.BridgeID)
+}
 
 const (
 	docShortConfigure = `Manual openhue CLI setup`
@@ -34,6 +48,7 @@ func NewCmdConfigure(io openhue.IOStreams) *cobra.Command {
 				Bridge: o.bridge,
 				Key:    o.key,
 			}
+			pinBridgeID(io, &c)
 
 			path, err := c.Save()
 			cobra.CheckErr(err)

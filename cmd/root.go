@@ -82,7 +82,10 @@ func Execute(buildInfo *openhue.BuildInfo) {
 	c := openhue.Config{}
 	c.Load()
 
-	h, _ := op.NewHome(c.Bridge, c.Key)
+	var h *op.Home
+	if httpClient, err := c.NewBridgeHTTPClient(); err == nil {
+		h, _ = op.NewHome(c.Bridge, c.Key, op.WithCustomHTTPClient(httpClient))
+	}
 	ctx := openhue.NewContext(openhue.NewIOStreams(), buildInfo, h, &c)
 
 	// create the root command
